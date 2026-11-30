@@ -40,8 +40,11 @@ venv/
 /docs/**/*-review.md
 
 # MCP 本地素材与过程产物
-/acfun-mcp/assets/*
-!/acfun-mcp/assets/.gitkeep
-/acfun-mcp/docs/process/
-/acfun-mcp/**/*-validation.*
-/acfun-mcp/**/*-report.*
+/mcp/assets/*
+!/mcp/assets/.gitkeep
+/mcp/docs/process/
+/mcp/**/*-validation.*
+/mcp/**/*-report.*
+
+# GitHub Pages 本地构建产物（由 GitHub Actions 自动构建并部署）
+/pages/dist/

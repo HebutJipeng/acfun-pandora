@@ -4,9 +4,11 @@
 
 面向 AcFun（A站）的 AI Agent Skills 与 MCP 工具集合。支持通过自然语言查询内容、采集评论与弹幕，以及在授权后投稿。
 
+> 功能展示站（GitHub Pages）：[https://hebutjipeng.github.io/acfun-pandora/](https://hebutjipeng.github.io/acfun-pandora/)（源码统一维护在 `pages/`，推送至 `main` 时通过 GitHub Actions 自动扫描 MCP 工具与 Skills 并构建发布）。
+
 ## AcFun MCP
 
-[AcFun MCP](acfun-mcp/README.md) 使用 FastMCP + stdio 接入支持 MCP 的 AI 客户端，无需浏览器进程。默认开放 **25 个读取与登录工具**；本机操作者显式启用素材登记和投稿后，共 **28 个工具**。
+[AcFun MCP](mcp/README.md) 使用 FastMCP + stdio 接入支持 MCP 的 AI 客户端，无需浏览器进程。默认开放 **25 个读取与登录工具**；本机操作者显式启用素材登记和投稿后，共 **28 个工具**。
 
 | 能力 | 支持内容 |
 | --- | --- |
@@ -19,13 +21,13 @@
 
 投稿默认关闭；启用后，素材和草稿必须位于允许目录，并校验文件格式与大小。取消调用会停止尚未发送的请求，已发送的投稿需核对返回状态。评论、弹幕和收藏工具目前提供读取能力，尚不支持发送评论、修改收藏、私信或发布动态。
 
-MCP 强制所有 HTTP 请求共享至少 **2 秒**间隔，不自动重试；连续失败时分别冷却 **15 秒、30 秒、5 分钟**，HTTP 429 至少等待 **60 秒**并遵守更长的 `Retry-After`。请勿循环重试或并行启动多个实例绕过限制，详见 [请求频次与重试规则](acfun-mcp/README.md#请求频次与重试强制)。
+MCP 强制所有 HTTP 请求共享至少 **2 秒**间隔，不自动重试；连续失败时分别冷却 **15 秒、30 秒、5 分钟**，HTTP 429 至少等待 **60 秒**并遵守更长的 `Retry-After`。请勿循环重试或并行启动多个实例绕过限制，详见 [请求频次与重试规则](mcp/README.md#请求频次与重试强制)。
 
-MCP 的代码、依赖、测试和说明统一维护在 `acfun-mcp/`。完整使用方式请查看：
+MCP 的代码、依赖、测试和说明统一维护在 `mcp/`。完整使用方式请查看：
 
-- [安装与启动](acfun-mcp/README.md#安装与启动)、[客户端接入配置](acfun-mcp/README.md#接入客户端)
-- [工具与参数](acfun-mcp/README.md#工具)、[弹幕调用示例](acfun-mcp/README.md#弹幕获取示例)
-- [投稿权限与文件边界](acfun-mcp/README.md#投稿权限与文件边界)、[执行与取消](acfun-mcp/README.md#执行与取消)
+- [安装与启动](mcp/README.md#安装与启动)、[客户端接入配置](mcp/README.md#接入客户端)
+- [工具与参数](mcp/README.md#工具)、[弹幕调用示例](mcp/README.md#弹幕获取示例)
+- [投稿权限与文件边界](mcp/README.md#投稿权限与文件边界)、[执行与取消](mcp/README.md#执行与取消)
 
 ## Skills
 
@@ -98,7 +100,7 @@ python3 scripts/package_acfun_publisher.py --out acfun-publisher.zip
 .
 ├── README.md
 ├── .gitignore
-├── acfun-mcp/                # MCP 的代码、依赖、测试和文档
+├── mcp/                      # MCP 的代码、依赖、测试和文档
 │   ├── README.md
 │   ├── requirements.txt
 │   ├── mcp_server.py
@@ -106,8 +108,17 @@ python3 scripts/package_acfun_publisher.py --out acfun-publisher.zip
 │   ├── scripts/
 │   ├── tests/
 │   └── assets/               # 本地投稿素材，不提交
+├── pages/                        # GitHub Pages 展示站源码、配置、样式与测试
+│   ├── build.py                  # 自动扫描 MCP 工具与 Skills，构建到 pages/dist/
+│   ├── config.json               # 展示文案、分类示例、频控说明与功能演进
+│   ├── styles.css
+│   ├── app.js
+│   └── tests/
 ├── scripts/
 │   └── package_acfun_publisher.py
+├── .github/
+│   └── workflows/
+│       └── pages.yml             # 推送至 main 时自动测试、构建并部署 GitHub Pages
 ├── skills/
 │   ├── acfun-comment-lottery/
 │   │   ├── SKILL.md
@@ -146,6 +157,15 @@ python3 scripts/package_acfun_publisher.py --out acfun-publisher.zip
 - 根据实际需要添加 `scripts/`、`references/` 或 `assets/`，使用相对路径引用，避免依赖开发者机器上的绝对路径。
 - 在本 README 的 Skills 表格中补充入口、用途和运行要求；有可执行逻辑时，在 `tests/` 中添加相应测试。
 - 提交 skill 源文件和必要资源；账号凭据、环境变量文件及真实运行产物保留在本地。
+- 新增或修改 Skill / MCP 功能后，按需更新 `pages/config.json` 并运行 `python3 -m unittest discover -s pages/tests -v` 验证 Pages 构建。
+
+## GitHub Pages 功能展示站
+
+本仓库在 `pages/` 中维护交互式 GitHub Pages 展示站（支持按分类/权限筛选与搜索全部 MCP 工具、浏览所有 Agent Skills、查看强制频控与安全护栏、一键复制接入配置），不向 Git 提交重复的构建产物。
+
+- **本地预览**：运行 `python3 pages/build.py`，然后直接用浏览器打开 `pages/dist/index.html`（`pages/dist/` 已被 `.gitignore` 忽略）。
+- **测试校验**：运行 `python3 -m unittest discover -s pages/tests -v`，校验全部 MCP 工具与 Skill 的自动发现及配置一致性。
+- **自动部署**：仓库已配置 `.github/workflows/pages.yml`，在 GitHub 仓库 `Settings → Pages` 中将 Source 设为 **GitHub Actions**，每次推送至 `main` 会自动重新扫描、构建并发布最新版站点。
 
 ## 测试
 
@@ -156,5 +176,5 @@ python3 -m unittest discover -s tests -v
 ```
 
 当前测试使用本地模拟数据，不访问真实接口，也不会生成真实抽奖结果或真实投稿。
-MCP 测试单独维护：安装 `acfun-mcp/requirements.txt` 后，在仓库根目录运行 `python3 -m unittest discover -s acfun-mcp/tests -v`。
-真实只读接口测试需显式运行 `acfun-mcp/scripts/check_acfun_mcp.py`，详见 [MCP 文档](acfun-mcp/README.md)。
+MCP 测试单独维护：安装 `mcp/requirements.txt` 后，在仓库根目录运行 `python3 -m unittest discover -s mcp/tests -v`。
+真实只读接口测试需显式运行 `mcp/scripts/check_acfun_mcp.py`，详见 [MCP 文档](mcp/README.md)。

@@ -9,7 +9,7 @@
 底层复用同一仓库中的 `../skills/acfun-publisher/scripts/` 与 `../skills/acfun-comment-lottery/scripts/`，需要保留这两个兄弟目录。
 
 ```text
-acfun-mcp/
+mcp/
 ├── README.md
 ├── requirements.txt
 ├── mcp_server.py
@@ -59,7 +59,7 @@ MCP 禁止 HTTP 自动重定向和图片上传自动换节点重试，避免产�
 在仓库根目录进入本目录后执行：
 
 ```sh
-cd acfun-mcp
+cd mcp
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python mcp_server.py
@@ -78,20 +78,20 @@ Windows 的虚拟环境解释器为 `.venv\Scripts\python.exe`。本次验证环
 {
   "mcpServers": {
     "acfun": {
-      "command": "/absolute/path/acfun-pandora/acfun-mcp/.venv/bin/python",
-      "args": ["/absolute/path/acfun-pandora/acfun-mcp/mcp_server.py"]
+      "command": "/absolute/path/acfun-pandora/mcp/.venv/bin/python",
+      "args": ["/absolute/path/acfun-pandora/mcp/mcp_server.py"]
     }
   }
 }
 ```
 
 客户端必须使用安装了本目录 `requirements.txt` 依赖的 Python；也可以复用已安装这些依赖的旧虚拟环境。
-服务不依赖客户端工作目录。旧配置的脚本路径必须改为 `acfun-mcp/mcp_server.py`，不能只复制该脚本而省略实现目录或共享 skill。
+服务不依赖客户端工作目录。旧配置的脚本路径必须改为 `mcp/mcp_server.py`，不能只复制该脚本而省略实现目录或共享 skill。
 
 使用 Inspector 调试：
 
 ```sh
-npx @modelcontextprotocol/inspector /absolute/path/acfun-pandora/acfun-mcp/.venv/bin/python /absolute/path/acfun-pandora/acfun-mcp/mcp_server.py
+npx @modelcontextprotocol/inspector /absolute/path/acfun-pandora/mcp/.venv/bin/python /absolute/path/acfun-pandora/mcp/mcp_server.py
 ```
 
 ## 工具
@@ -309,7 +309,7 @@ MCP 与共享同一 skill 数据目录的 CLI 共用 `skills/acfun-publisher/dat
 
 ## 验证与边界
 
-以下命令在 `acfun-mcp/` 内执行；在仓库根目录运行时将测试路径改为 `acfun-mcp/tests`。
+以下命令在 `mcp/` 内执行；在仓库根目录运行时将测试路径改为 `mcp/tests`。
 
 ```sh
 .venv/bin/python -m unittest discover -s tests -v

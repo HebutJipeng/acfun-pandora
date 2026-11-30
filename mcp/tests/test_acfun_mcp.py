@@ -236,7 +236,14 @@ class BackendTests(unittest.TestCase):
                 operation.assert_not_called()
 
 
-@unittest.skipUnless(importlib.util.find_spec("mcp"), "安装 acfun-mcp/requirements.txt 后运行 MCP 协议测试")
+def _has_mcp_sdk() -> bool:
+    try:
+        return importlib.util.find_spec("mcp.server.fastmcp") is not None
+    except ModuleNotFoundError:
+        return False
+
+
+@unittest.skipUnless(_has_mcp_sdk(), "安装 mcp/requirements.txt 后运行 MCP 协议测试")
 class MCPTests(unittest.IsolatedAsyncioTestCase):
     async def test_tool_registration_annotations_and_native_qr_image(self):
         import mcp_server
