@@ -1,0 +1,410 @@
+{
+  "site": {
+    "title": "AcFun Pandora",
+    "subtitle": "面向 AcFun（A站）的 AI Agent Skills 与 MCP 工具集合",
+    "description": "无需浏览器进程，通过自然语言在支持 MCP 或 Agent Skills 的客户端中检索内容、采集评论与弹幕、执行可复核评论抽奖，并在显式授权与安全护栏下完成文章与转载视频投稿。",
+    "repo_url": "https://github.com/HebutJipeng/acfun-pandora",
+    "pages_url": "https://hebutjipeng.github.io/acfun-pandora/",
+    "banner_source": "assets/readme-banner.png",
+    "default_branch": "main"
+  },
+  "highlights": [
+    {
+      "badge": "FastMCP + stdio",
+      "title": "开箱即用的 MCP 服务",
+      "description": "直接对接支持 stdio MCP 的 AI 客户端，免浏览器进程，默认开放公开读取与扫码登录能力，写操作需由本机操作者显式开启。"
+    },
+    {
+      "badge": "Agent Skills",
+      "title": "独立可分发的技能包",
+      "description": "提供零依赖评论抽奖与合规投稿两套独立 Skill，兼容自动发现或读取 SKILL.md 的各类 AI Agent，支持纯源码清单安全打包。"
+    },
+    {
+      "badge": "Safety First",
+      "title": "代码层强制频控与防重保护",
+      "description": "所有 HTTP 请求共用 ≥2 秒发送间隔与冷却退避；投稿启用素材白名单、目录沙箱、跨进程锁与 UID 内容指纹防重账本。"
+    },
+    {
+      "badge": "Auto Sync",
+      "title": "随新功能自动构建并发布",
+      "description": "基于源码 AST 与 Skill 目录自动扫描生成，推送至 main 后由 GitHub Actions 自动测试、构建并部署最新版展示站。"
+    }
+  ],
+  "mcp_categories": [
+    {
+      "id": "auth",
+      "name": "登录认证",
+      "icon": "key",
+      "summary": "AcFun App 扫码登录（MCP 原生图片二维码）、状态长轮询与凭证有效性验证"
+    },
+    {
+      "id": "discovery",
+      "name": "搜索与热点",
+      "icon": "flame",
+      "summary": "视频搜索、热搜趋势词、全站/分区日榜、三日榜、周榜与最新活跃视频流"
+    },
+    {
+      "id": "content",
+      "name": "内容与评论采集",
+      "icon": "message",
+      "summary": "视频详情与分 P、文章正文、动态文字图片、一级评论/楼中楼分页及批量采集"
+    },
+    {
+      "id": "danmaku",
+      "name": "弹幕获取",
+      "icon": "sparkles",
+      "summary": "自动解析分 P 视频 ID，游标分页读取弹幕正文、毫秒时间戳、颜色与模式"
+    },
+    {
+      "id": "account",
+      "name": "UP 主与账号数据",
+      "icon": "user",
+      "summary": "UP 主资料与投稿动态、收藏夹与收藏内容、关注动态流、动态广场与观看历史"
+    },
+    {
+      "id": "publishing",
+      "name": "授权投稿与稿件管理",
+      "icon": "upload",
+      "summary": "投稿分区查询、投稿历史与审核状态、素材白名单登记、文章及多 P 转载视频投稿"
+    },
+    {
+      "id": "other",
+      "name": "其他扩展工具",
+      "icon": "puzzle",
+      "summary": "自动发现的新增 MCP 工具"
+    }
+  ],
+  "mcp_tools": {
+    "acfun_login": {
+      "category": "auth",
+      "requires_login": false,
+      "example": {}
+    },
+    "acfun_login_check": {
+      "category": "auth",
+      "requires_login": false,
+      "example": {}
+    },
+    "acfun_check_credential": {
+      "category": "auth",
+      "requires_login": true,
+      "example": {}
+    },
+    "acfun_search": {
+      "category": "discovery",
+      "requires_login": false,
+      "example": {
+        "keyword": "科技",
+        "page": 1,
+        "limit": 10,
+        "sort": 1
+      }
+    },
+    "acfun_rank": {
+      "category": "discovery",
+      "requires_login": false,
+      "example": {
+        "channel_id": 0,
+        "period": "DAY",
+        "limit": 10
+      }
+    },
+    "acfun_hot_search": {
+      "category": "discovery",
+      "requires_login": false,
+      "example": {}
+    },
+    "acfun_latest_videos": {
+      "category": "discovery",
+      "requires_login": false,
+      "example": {
+        "channel_id": 0,
+        "cursor": "",
+        "limit": 10
+      }
+    },
+    "acfun_video_info": {
+      "category": "content",
+      "requires_login": false,
+      "example": {
+        "source_id": "https://www.acfun.cn/v/ac49026383"
+      }
+    },
+    "acfun_article_info": {
+      "category": "content",
+      "requires_login": false,
+      "example": {
+        "source_id": "https://www.acfun.cn/a/ac12345678"
+      }
+    },
+    "acfun_moment_info": {
+      "category": "content",
+      "requires_login": false,
+      "example": {
+        "source_id": "am12345678"
+      }
+    },
+    "acfun_comments": {
+      "category": "content",
+      "requires_login": false,
+      "example": {
+        "source_id": "ac48083510",
+        "content_type": "video",
+        "page": 1,
+        "limit": 30
+      }
+    },
+    "acfun_comment_replies": {
+      "category": "content",
+      "requires_login": false,
+      "example": {
+        "source_id": "ac48083510",
+        "root_id": "123456789",
+        "content_type": "video",
+        "page": 1,
+        "limit": 30
+      }
+    },
+    "acfun_crawl": {
+      "category": "content",
+      "requires_login": false,
+      "example": {
+        "keyword": "独立游戏",
+        "max_videos": 3,
+        "comments_per_video": 20
+      }
+    },
+    "acfun_danmaku": {
+      "category": "danmaku",
+      "requires_login": false,
+      "example": {
+        "source_id": "https://www.acfun.cn/v/ac49026383",
+        "part": 1,
+        "cursor": "1",
+        "limit": 100
+      }
+    },
+    "acfun_user_info": {
+      "category": "account",
+      "requires_login": false,
+      "example": {
+        "user_id": "123456"
+      }
+    },
+    "acfun_user_feed": {
+      "category": "account",
+      "requires_login": false,
+      "example": {
+        "user_id": "123456",
+        "content_type": "all",
+        "cursor": "0",
+        "limit": 20
+      }
+    },
+    "acfun_favorite_lists": {
+      "category": "account",
+      "requires_login": true,
+      "example": {}
+    },
+    "acfun_favorite_folder_info": {
+      "category": "account",
+      "requires_login": true,
+      "example": {
+        "folder_id": "10001"
+      }
+    },
+    "acfun_favorite_content": {
+      "category": "account",
+      "requires_login": true,
+      "example": {
+        "content_type": "video",
+        "folder_id": "10001",
+        "page": 1,
+        "limit": 20
+      }
+    },
+    "acfun_follow_feed": {
+      "category": "account",
+      "requires_login": true,
+      "example": {
+        "cursor": "0",
+        "limit": 20
+      }
+    },
+    "acfun_feed_square": {
+      "category": "account",
+      "requires_login": true,
+      "example": {
+        "cursor": "",
+        "limit": 20
+      }
+    },
+    "acfun_browse_history": {
+      "category": "account",
+      "requires_login": true,
+      "example": {
+        "page": 1,
+        "limit": 20
+      }
+    },
+    "acfun_channels": {
+      "category": "publishing",
+      "requires_login": true,
+      "example": {}
+    },
+    "acfun_my_contributions": {
+      "category": "publishing",
+      "requires_login": true,
+      "example": {
+        "content_type": "video",
+        "page": 0,
+        "keyword": ""
+      }
+    },
+    "acfun_contribution_status": {
+      "category": "publishing",
+      "requires_login": true,
+      "example": {
+        "source_id": "48913033",
+        "content_type": "video"
+      }
+    },
+    "acfun_register_assets": {
+      "category": "publishing",
+      "requires_login": false,
+      "example": {
+        "post_id": "demo-asset-1",
+        "source_url": "https://example.com/post/1",
+        "images": ["/approved-assets/cover.jpg"]
+      }
+    },
+    "acfun_publish_article": {
+      "category": "publishing",
+      "requires_login": true,
+      "example": {
+        "post_id": "demo-asset-1",
+        "draft_path": "/approved-assets/draft.txt",
+        "description": "已核对来源的中文摘要",
+        "tags": ["科技", "开源"],
+        "images": ["/approved-assets/one.jpg"],
+        "source_url": "https://example.com/post/1",
+        "category": "新闻资讯",
+        "creation_type": 3
+      }
+    },
+    "acfun_upload_video": {
+      "category": "publishing",
+      "requires_login": true,
+      "example": {
+        "post_id": "demo-video-1",
+        "draft_path": "/approved-assets/video-draft.txt",
+        "tags": ["科技", "科普"],
+        "video_paths": ["/approved-assets/clip.mp4"],
+        "cover_path": "/approved-assets/cover.jpg",
+        "source_url": "https://example.com/post/1",
+        "category": "科技/人文科普",
+        "reuse_uploaded": false
+      }
+    }
+  },
+  "skills": {
+    "acfun-comment-lottery": {
+      "display_name": "AcFun 评论抽奖",
+      "tagline": "自然语言制定规则 · 完整分页采集 · 可复核开奖",
+      "runtime": "Python 3.10+ · 仅标准库 · 无需登录",
+      "capabilities": [
+        "支持文章（/a/ac）、视频（/v/ac）、动态（/moment/am）链接与 ID 自动识别",
+        "按自然语言生成结构化 policy.json：UID 去重、楼中楼开关、关键词交/并集、时间区间、点赞门槛与排除名单",
+        "采用确定性算法 sha256-rank-v1，完整保留 snapshot、策略、随机种子与结果文件供随时复核",
+        "支持复杂语义筛选生成的显式资格白名单，不靠模型“凭感觉”挑选中奖人"
+      ],
+      "prompts": [
+        "从 https://www.acfun.cn/v/ac48083510 的评论里抽 3 个人，每个人一次机会。",
+        "从文章 ac12345678 的评论中抽 2 人，只统计包含“参加抽奖”的一级评论，截止时间为 2026-12-01 20:00（北京时间），每个 UID 一次机会。"
+      ],
+      "quickstart": "python3 skills/acfun-comment-lottery/scripts/lottery.py fetch --id 12345678 --type article --out snapshot.json\npython3 skills/acfun-comment-lottery/scripts/lottery.py draw --snapshot snapshot.json --policy policy.json --out result.json"
+    },
+    "acfun-publisher": {
+      "display_name": "AcFun 合规投稿",
+      "tagline": "扫码登录 · 素材白名单 · 文章/转载视频发布与图片修复",
+      "runtime": "Python 3.10+ · requests / urllib3 · 需 App 扫码登录",
+      "capabilities": [
+        "AcFun 手机 App 扫码登录，凭证以 600 权限原子保存至本地，无需浏览器或读取 Chrome 配置",
+        "固定安全流水线：登记素材白名单 → [[IMAGE_N]] 草稿校验 → 投稿 → 查审 → 公开归档",
+        "支持文章投稿、多 P（1–10 段 MP4）转载视频分片上传与审核状态查询，以及过期 CDN 图片定向修复",
+        "内置跨进程素材锁、账号级互斥锁与 UID 内容指纹防重账本，并提供固定源码清单 ZIP 打包脚本"
+      ],
+      "prompts": [
+        "把这篇整理好的稿子发到 A站文章区，分类新闻资讯，配图用这两张。",
+        "用这个 MP4 和这张封面发一条转载视频，主分区科技、子分区人文科普，来源链接写 https://example.com/post/1。"
+      ],
+      "quickstart": "python3 scripts/package_acfun_publisher.py --out acfun-publisher.zip\npython3 skills/acfun-publisher/scripts/acfun_auth.py login"
+    }
+  },
+  "rate_limits": [
+    {
+      "scenario": "正常请求间隔",
+      "rule": "共享单一发送通道，前一次返回后至少间隔 2 秒（≤ 0.5 次/秒），禁止突发连发"
+    },
+    {
+      "scenario": "并发工具调用",
+      "rule": "全部排队通过同一个限制器，不按工具或域名单独拆分额度"
+    },
+    {
+      "scenario": "连续失败退避",
+      "rule": "无自动重试；连续第 1 / 2 / 3 次失败分别强制冷却 15 秒 / 30 秒 / 5 分钟"
+    },
+    {
+      "scenario": "HTTP 429 / 503",
+      "rule": "至少暂停 60 秒；若服务端 Retry-After 更长则严格遵守更长等待时间"
+    },
+    {
+      "scenario": "403 / 验证码 400002",
+      "rule": "至少暂停 5 分钟；验证码必须人工处理，严禁循环重试或尝试绕过"
+    },
+    {
+      "scenario": "平台限频 result=12",
+      "rule": "至少暂停 60 秒，冷却期内直接返回剩余等待秒数，不向平台发请求"
+    }
+  ],
+  "safety_boundaries": [
+    {
+      "title": "投稿默认关闭",
+      "detail": "三个写入/登记工具默认不注册，仅当本机操作者在启动 env 中设置 ACFUN_MCP_ENABLE_WRITES=1 时才暴露。"
+    },
+    {
+      "title": "文件目录与类型沙箱",
+      "detail": "图片、视频、封面与草稿须位于 ACFUN_MCP_ASSET_ROOT（默认 acfun-mcp/assets/）内，拒绝隐藏文件、符号链接越界与伪造格式。"
+    },
+    {
+      "title": "跨进程防重账本",
+      "detail": "MCP 与投稿 Skill 共用基于 UID 摘要的投稿账本与跨进程锁，通过内容指纹阻止同名或换 post_id 重复提交。"
+    },
+    {
+      "title": "明确不做的边界",
+      "detail": "不提供发评论、改收藏、私信、发奖、字幕转写或绕过验证码；视频投稿仅支持带来源 URL 的转载工作流。"
+    }
+  ],
+  "changelog": [
+    {
+      "tag": "GitHub Pages",
+      "title": "独立 pages/ 模块与 GitHub Actions 自动构建发布",
+      "summary": "所有展示站源码、样式、交互脚本、配置与测试统一收拢在 pages/，通过 AST 与 Skill 目录自动发现功能，推送至 main 后自动测试、构建并部署。"
+    },
+    {
+      "tag": "AcFun MCP",
+      "title": "FastMCP + stdio 服务与 28 个工具矩阵",
+      "summary": "涵盖扫码登录、搜索与全站/分区榜单、热搜、音视频/文章/动态/评论/弹幕采集、UP 主与账号私有数据读取及受控授权投稿，内置强制 2 秒频控。"
+    },
+    {
+      "tag": "Skill",
+      "title": "acfun-publisher 合规投稿技能",
+      "summary": "支持扫码认证、素材白名单登记、图文与多 P 转载视频发布、审核状态追踪、CDN 过期图片修复及纯源码安全分发打包。"
+    },
+    {
+      "tag": "Skill",
+      "title": "acfun-comment-lottery 可复核评论抽奖技能",
+      "summary": "仅依赖 Python 标准库，支持自然语言规则转结构化策略、完整评论分页采集与 sha256-rank-v1 可复核开奖。"
+    }
+  ]
+}

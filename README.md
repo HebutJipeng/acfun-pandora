@@ -4,6 +4,8 @@
 
 面向 AcFun（A站）的 AI Agent Skills 与 MCP 工具集合。支持通过自然语言查询内容、采集评论与弹幕，以及在授权后投稿。
 
+> 功能展示站（GitHub Pages）：[https://hebutjipeng.github.io/acfun-pandora/](https://hebutjipeng.github.io/acfun-pandora/)（源码统一维护在 `pages/`，推送至 `main` 时通过 GitHub Actions 自动扫描 MCP 工具与 Skills 并构建发布）。
+
 ## AcFun MCP
 
 [AcFun MCP](acfun-mcp/README.md) 使用 FastMCP + stdio 接入支持 MCP 的 AI 客户端，无需浏览器进程。默认开放 **25 个读取与登录工具**；本机操作者显式启用素材登记和投稿后，共 **28 个工具**。
@@ -106,8 +108,17 @@ python3 scripts/package_acfun_publisher.py --out acfun-publisher.zip
 │   ├── scripts/
 │   ├── tests/
 │   └── assets/               # 本地投稿素材，不提交
+├── pages/                        # GitHub Pages 展示站源码、配置、样式与测试
+│   ├── build.py                  # 自动扫描 MCP 工具与 Skills，构建到 pages/dist/
+│   ├── config.json               # 展示文案、分类示例、频控说明与功能演进
+│   ├── styles.css
+│   ├── app.js
+│   └── tests/
 ├── scripts/
 │   └── package_acfun_publisher.py
+├── .github/
+│   └── workflows/
+│       └── pages.yml             # 推送至 main 时自动测试、构建并部署 GitHub Pages
 ├── skills/
 │   ├── acfun-comment-lottery/
 │   │   ├── SKILL.md
@@ -146,6 +157,15 @@ python3 scripts/package_acfun_publisher.py --out acfun-publisher.zip
 - 根据实际需要添加 `scripts/`、`references/` 或 `assets/`，使用相对路径引用，避免依赖开发者机器上的绝对路径。
 - 在本 README 的 Skills 表格中补充入口、用途和运行要求；有可执行逻辑时，在 `tests/` 中添加相应测试。
 - 提交 skill 源文件和必要资源；账号凭据、环境变量文件及真实运行产物保留在本地。
+- 新增或修改 Skill / MCP 功能后，按需更新 `pages/config.json` 并运行 `python3 -m unittest discover -s pages/tests -v` 验证 Pages 构建。
+
+## GitHub Pages 功能展示站
+
+本仓库在 `pages/` 中维护交互式 GitHub Pages 展示站（支持按分类/权限筛选与搜索全部 MCP 工具、浏览所有 Agent Skills、查看强制频控与安全护栏、一键复制接入配置），不向 Git 提交重复的构建产物。
+
+- **本地预览**：运行 `python3 pages/build.py`，然后直接用浏览器打开 `pages/dist/index.html`（`pages/dist/` 已被 `.gitignore` 忽略）。
+- **测试校验**：运行 `python3 -m unittest discover -s pages/tests -v`，校验全部 MCP 工具与 Skill 的自动发现及配置一致性。
+- **自动部署**：仓库已配置 `.github/workflows/pages.yml`，在 GitHub 仓库 `Settings → Pages` 中将 Source 设为 **GitHub Actions**，每次推送至 `main` 会自动重新扫描、构建并发布最新版站点。
 
 ## 测试
 
