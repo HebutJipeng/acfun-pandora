@@ -24,3 +24,24 @@ venv/
 
 # 本地 agent 运行时配置
 /.myflicker/
+
+# 设计、计划、Review 与验收等过程文档仅保留在本地
+/docs/process/
+/docs/design/
+/docs/plans/
+/docs/reviews/
+/docs/reports/
+/docs/validation/
+/docs/**/*-validation.*
+/docs/**/*-report.*
+/docs/**/design-*.md
+/docs/**/*-design.md
+/docs/**/*-plan.md
+/docs/**/*-review.md
+
+# MCP 本地素材与过程产物
+/acfun-mcp/assets/*
+!/acfun-mcp/assets/.gitkeep
+/acfun-mcp/docs/process/
+/acfun-mcp/**/*-validation.*
+/acfun-mcp/**/*-report.*

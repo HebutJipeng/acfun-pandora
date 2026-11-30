@@ -9,6 +9,7 @@ from pathlib import Path
 
 from acfun_client import ROOT, AcFunClient, MEMBER, contribution_status, save_json_atomic
 from inbox import item_lock, source_matches, validate_id
+from publish_guard import file_digest, fingerprint, publication_guard
 
 INBOX = ROOT / "data" / "pending"
 HISTORY_URL = MEMBER + "/video-history"
@@ -58,14 +59,6 @@ def video_payload(title, description, tags, video_ids, filenames, cover_url, cha
     }
 
 
-def file_digest(path):
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def uploaded_video_ids(client, paths, record_path, item, *, reuse=False):
     # Session changes invalidate reuse rather than risk another account's video ID.
     account = hashlib.sha256(client.cookie.encode()).hexdigest()
@@ -91,6 +84,8 @@ def uploaded_video_ids(client, paths, record_path, item, *, reuse=False):
 
 
 def publish(client, args):
+    check_cancelled = getattr(args, "check_cancelled", lambda: None)
+    check_cancelled()
     with item_lock(INBOX.parent, args.post_id):
         path, item = pending_item(args.post_id, args.source_url, retry_captcha=args.retry_captcha)
         allowed_videos = {str(Path(value).resolve()) for value in item.get("video_files", [])}
@@ -100,32 +95,42 @@ def publish(client, args):
         if str(args.cover.resolve()) not in allowed_media:
             raise ValueError("--cover 必须是该记录登记过的图片或视频封面")
         title, description = read_draft(args.draft)
-        if client.find_contribution("video", title=title):
-            raise RuntimeError("AcFun 投稿列表已有同名视频，请核对后再投稿")
-        channel_id = client.video_category(args.category)
-        video_ids = uploaded_video_ids(client, args.video, path, item, reuse=args.reuse_uploaded)
-        cover_url = client.upload_image(args.cover, biz_flag="web-douga-cover")
-        payload = video_payload(title, description, args.tags, video_ids,
-                                [video.name for video in args.video], cover_url, channel_id, args.source_url)
-        item["last_submission_attempt"] = {"status": "in_flight", "at": datetime.now(timezone.utc).isoformat()}
-        save_json_atomic(path, item)
-        try:
-            result = client.post("/video/api/createDouga", data=payload)
-            acid = result.get("dougaId")
-            if not acid:
-                raise RuntimeError("AcFun 视频投稿接口未返回 AC 号，请先核对投稿历史")
-        except Exception as exc:
-            item["last_submission_attempt"]["status"] = "captcha_required" if "验证码" in str(exc) else "uncertain"
+        content_fingerprint = fingerprint("video", "", args.video)
+        with publication_guard(INBOX.parent, client.cookie, "video", title, content_fingerprint, args.post_id,
+                               retry_captcha=args.retry_captcha) as record_submission:
+            if client.find_contribution("video", title=title):
+                raise RuntimeError("AcFun 投稿列表已有同名视频，请核对后再投稿")
+            channel_id = client.video_category(args.category)
+            check_cancelled()
+            video_ids = uploaded_video_ids(client, args.video, path, item, reuse=args.reuse_uploaded)
+            check_cancelled()
+            cover_url = client.upload_image(args.cover, biz_flag="web-douga-cover")
+            payload = video_payload(title, description, args.tags, video_ids,
+                                    [video.name for video in args.video], cover_url, channel_id, args.source_url)
+            check_cancelled()
+            record_submission("in_flight")
+            item["last_submission_attempt"] = {"status": "in_flight", "at": datetime.now(timezone.utc).isoformat()}
             save_json_atomic(path, item)
-            raise
-        item["submission"] = {
-            "platform": "acfun", "type": "video", "acid": str(acid),
-            "status": "审核中", "status_url": HISTORY_URL,
-            "submitted_at": datetime.now(timezone.utc).isoformat(),
-        }
-        item.pop("last_submission_attempt", None)
-        save_json_atomic(path, item)
-        return {"acid": str(acid), "status": "submitted", "type": "video"}
+            try:
+                result = client.post("/video/api/createDouga", data=payload)
+                acid = result.get("dougaId")
+                if not acid:
+                    raise RuntimeError("AcFun 视频投稿接口未返回 AC 号，请先核对投稿历史")
+            except Exception as exc:
+                item["last_submission_attempt"]["status"] = ("cancelled" if getattr(exc, "cancelled_before_send", False)
+                                                             else "captcha_required" if "验证码" in str(exc) else "uncertain")
+                record_submission(item["last_submission_attempt"]["status"])
+                save_json_atomic(path, item)
+                raise
+            record_submission("submitted", acid)
+            item["submission"] = {
+                "platform": "acfun", "type": "video", "acid": str(acid),
+                "status": "审核中", "status_url": HISTORY_URL,
+                "submitted_at": datetime.now(timezone.utc).isoformat(),
+            }
+            item.pop("last_submission_attempt", None)
+            save_json_atomic(path, item)
+            return {"acid": str(acid), "status": "submitted", "type": "video"}
 
 
 def status(client, acid):

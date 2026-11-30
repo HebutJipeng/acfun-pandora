@@ -10,6 +10,7 @@ from urllib.parse import quote, unquote
 
 from acfun_client import ROOT, AcFunClient, contribution_status, save_json_atomic
 from inbox import item_lock, source_matches, validate_id
+from publish_guard import fingerprint, publication_guard
 
 INBOX = ROOT / "data" / "pending"
 HISTORY_URL = "https://member.acfun.cn/article-history"
@@ -118,6 +119,8 @@ def pending_item(post_id):
 
 
 def publish(client, args):
+    check_cancelled = getattr(args, "check_cancelled", lambda: None)
+    check_cancelled()
     with item_lock(INBOX.parent, args.post_id):
         title, body = read_draft(args.draft)
         render_body(body, [f"https://imgs.aixifan.com/placeholder-{i}" for i in range(len(args.image))])
@@ -127,39 +130,46 @@ def publish(client, args):
         allowed = {str(Path(value).resolve()) for value in item.get("media_files", [])}
         if not args.image or any(str(image.resolve()) not in allowed for image in args.image):
             raise ValueError("--image 必须是该记录采集到的图片或封面")
-        if client.find_contribution("article", title=title):
-            raise RuntimeError("AcFun 已有同名文章，请核对后再投稿")
-        channel_id, realm_id = client.article_category(args.category)
-        image_urls = [client.upload_image(image) for image in args.image]
-        cover_url = client.upload_image(args.image[0], biz_flag="web-article-cover")
-        body_html = render_body(body, image_urls)
-        payload = article_payload(
-            title, args.description, body_html, args.tags, cover_url,
-            channel_id, realm_id, creation_type=args.creation_type,
-        )
-        item["last_submission_attempt"] = {"status": "in_flight", "at": datetime.now(timezone.utc).isoformat()}
-        save_json_atomic(path, item)
-        try:
-            result = client.post("/article/api/postArticle", data=payload, referer="/post-article")
-            acid = result.get("articleId")
-            if not acid:
-                raise RuntimeError("AcFun 投稿接口未返回文章 AC 号，请核对投稿历史")
-        except Exception:
-            item["last_submission_attempt"]["status"] = "uncertain"
+        content_fingerprint = fingerprint("article", body, args.image)
+        with publication_guard(INBOX.parent, client.cookie, "article", title, content_fingerprint, args.post_id) as record_submission:
+            if client.find_contribution("article", title=title):
+                raise RuntimeError("AcFun 已有同名文章，请核对后再投稿")
+            channel_id, realm_id = client.article_category(args.category)
+            check_cancelled()
+            image_urls = [client.upload_image(image) for image in args.image]
+            cover_url = client.upload_image(args.image[0], biz_flag="web-article-cover")
+            body_html = render_body(body, image_urls)
+            payload = article_payload(
+                title, args.description, body_html, args.tags, cover_url,
+                channel_id, realm_id, creation_type=args.creation_type,
+            )
+            check_cancelled()
+            record_submission("in_flight")
+            item["last_submission_attempt"] = {"status": "in_flight", "at": datetime.now(timezone.utc).isoformat()}
             save_json_atomic(path, item)
-            raise
-        submission = {
-            "platform": "acfun", "type": "article", "acid": str(acid),
-            "status": "审核中", "status_url": HISTORY_URL,
-            "submitted_at": datetime.now(timezone.utc).isoformat(),
-        }
-        item["submission"] = submission
-        item.pop("last_submission_attempt", None)
-        save_json_atomic(path, item)
-        verify_saved_images(client, acid, len(args.image))
-        submission["images_verified_at"] = datetime.now(timezone.utc).isoformat()
-        save_json_atomic(path, item)
-        return {"acid": str(acid), "status": "submitted", "type": "article"}
+            try:
+                result = client.post("/article/api/postArticle", data=payload, referer="/post-article")
+                acid = result.get("articleId")
+                if not acid:
+                    raise RuntimeError("AcFun 投稿接口未返回文章 AC 号，请核对投稿历史")
+            except Exception as error:
+                item["last_submission_attempt"]["status"] = "cancelled" if getattr(error, "cancelled_before_send", False) else "uncertain"
+                record_submission(item["last_submission_attempt"]["status"])
+                save_json_atomic(path, item)
+                raise
+            record_submission("submitted", acid)
+            submission = {
+                "platform": "acfun", "type": "article", "acid": str(acid),
+                "status": "审核中", "status_url": HISTORY_URL,
+                "submitted_at": datetime.now(timezone.utc).isoformat(),
+            }
+            item["submission"] = submission
+            item.pop("last_submission_attempt", None)
+            save_json_atomic(path, item)
+            verify_saved_images(client, acid, len(args.image))
+            submission["images_verified_at"] = datetime.now(timezone.utc).isoformat()
+            save_json_atomic(path, item)
+            return {"acid": str(acid), "status": "submitted", "type": "article"}
 
 
 def repair_images(client, acid, post_id, draft):

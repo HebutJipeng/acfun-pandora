@@ -8,7 +8,7 @@ SKILL = Path(__file__).resolve().parents[1] / "skills" / "acfun-publisher"
 FILES = (
     "SKILL.md", "README.md", "requirements.txt",
     "scripts/acfun_auth.py", "scripts/acfun_client.py", "scripts/acfun_article.py",
-    "scripts/acfun_video.py", "scripts/inbox.py", "references/assets-schema.md",
+    "scripts/acfun_video.py", "scripts/inbox.py", "scripts/publish_guard.py", "references/assets-schema.md",
 )
 
 

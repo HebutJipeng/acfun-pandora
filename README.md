@@ -2,7 +2,30 @@
 
 # AcFun Pandora
 
-面向 AcFun（A站）的 AI Agent Skills 集合。每个 skill 独立维护，用户可以按需安装，通过自然语言调用其中的能力。
+面向 AcFun（A站）的 AI Agent Skills 与 MCP 工具集合。支持通过自然语言查询内容、采集评论与弹幕，以及在授权后投稿。
+
+## AcFun MCP
+
+[AcFun MCP](acfun-mcp/README.md) 使用 FastMCP + stdio 接入支持 MCP 的 AI 客户端，无需浏览器进程。默认开放 **25 个读取与登录工具**；本机操作者显式启用素材登记和投稿后，共 **28 个工具**。
+
+| 能力 | 支持内容 |
+| --- | --- |
+| 登录认证 | AcFun App 扫码登录、扫码状态查询、凭证验证 |
+| 搜索与热点 | 视频搜索、热搜与趋势词、全站/分区日榜、三日榜、周榜、最新活跃视频 |
+| 内容采集 | 视频详情与分 P、文章正文、动态文字与图片、一级评论与楼中楼分页、批量视频及评论采集 |
+| 弹幕获取 | 指定视频分 P，分页获取弹幕文字、出现时间、颜色和模式，无需登录 |
+| UP 主与账号数据 | UP 主资料、粉丝/关注数、投稿列表、收藏夹及收藏内容、关注动态、动态广场、观看历史 |
+| 授权投稿 | 素材登记、文章投稿、单 P/多 P 转载视频投稿、投稿历史及审核状态查询 |
+
+投稿默认关闭；启用后，素材和草稿必须位于允许目录，并校验文件格式与大小。取消调用会停止尚未发送的请求，已发送的投稿需核对返回状态。评论、弹幕和收藏工具目前提供读取能力，尚不支持发送评论、修改收藏、私信或发布动态。
+
+MCP 强制所有 HTTP 请求共享至少 **2 秒**间隔，不自动重试；连续失败时分别冷却 **15 秒、30 秒、5 分钟**，HTTP 429 至少等待 **60 秒**并遵守更长的 `Retry-After`。请勿循环重试或并行启动多个实例绕过限制，详见 [请求频次与重试规则](acfun-mcp/README.md#请求频次与重试强制)。
+
+MCP 的代码、依赖、测试和说明统一维护在 `acfun-mcp/`。完整使用方式请查看：
+
+- [安装与启动](acfun-mcp/README.md#安装与启动)、[客户端接入配置](acfun-mcp/README.md#接入客户端)
+- [工具与参数](acfun-mcp/README.md#工具)、[弹幕调用示例](acfun-mcp/README.md#弹幕获取示例)
+- [投稿权限与文件边界](acfun-mcp/README.md#投稿权限与文件边界)、[执行与取消](acfun-mcp/README.md#执行与取消)
 
 ## Skills
 
@@ -29,7 +52,7 @@
 python3 scripts/package_acfun_publisher.py --out acfun-publisher.zip
 ```
 
-打包脚本使用固定源码清单，只收录 `SKILL.md`、`README.md`、`requirements.txt`、五个运行脚本和素材约定文档；不读取或收录登录态、草稿、媒体、`.env`、缓存及其他未列出的文件。源文件缺失或指向符号链接时停止，输出 ZIP 已存在时拒绝覆盖。解压后将 `acfun-publisher/` 安装到目标 skills 目录。
+打包脚本使用固定源码清单，只收录 `SKILL.md`、`README.md`、`requirements.txt`、六个运行脚本及模块和素材约定文档；不读取或收录登录态、草稿、媒体、`.env`、缓存及其他未列出的文件。源文件缺失或指向符号链接时停止，输出 ZIP 已存在时拒绝覆盖。解压后将 `acfun-publisher/` 安装到目标 skills 目录。
 
 当前自动化测试只验证本地模拟流程。稳定版发布前，还需在明确授权的账号与素材上完成文章、视频投稿至公开页和归档后图片修复的真实验收；如宣称支持 Windows，还需在 Windows 上验证跨进程锁。测试通过不代表这些真实验收已完成。
 
@@ -75,6 +98,14 @@ python3 scripts/package_acfun_publisher.py --out acfun-publisher.zip
 .
 ├── README.md
 ├── .gitignore
+├── acfun-mcp/                # MCP 的代码、依赖、测试和文档
+│   ├── README.md
+│   ├── requirements.txt
+│   ├── mcp_server.py
+│   ├── acfun_mcp/
+│   ├── scripts/
+│   ├── tests/
+│   └── assets/               # 本地投稿素材，不提交
 ├── scripts/
 │   └── package_acfun_publisher.py
 ├── skills/
@@ -125,3 +156,5 @@ python3 -m unittest discover -s tests -v
 ```
 
 当前测试使用本地模拟数据，不访问真实接口，也不会生成真实抽奖结果或真实投稿。
+MCP 测试单独维护：安装 `acfun-mcp/requirements.txt` 后，在仓库根目录运行 `python3 -m unittest discover -s acfun-mcp/tests -v`。
+真实只读接口测试需显式运行 `acfun-mcp/scripts/check_acfun_mcp.py`，详见 [MCP 文档](acfun-mcp/README.md)。
