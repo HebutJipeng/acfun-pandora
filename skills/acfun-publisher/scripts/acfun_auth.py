@@ -8,17 +8,20 @@ import time
 
 import requests
 
-from acfun_client import ROOT, SESSION_FILE, AcFunClient
+from acfun_client import ROOT, SESSION_FILE, AcFunClient, safe_http
 
 QR_BASE = "https://scan.acfun.cn/rest/pc-direct/qr/"
 QR_IMAGE = ROOT / "data" / "acfun-login-qr.png"
 
 
 def get_json(session, path, **params):
-    response = session.get(QR_BASE + path, params=params, timeout=130, allow_redirects=False)
+    response = safe_http(session.get, QR_BASE + path, params=params, timeout=130, allow_redirects=False)
     if response.status_code != 200:
         raise RuntimeError(f"AcFun 扫码接口返回 HTTP {response.status_code}")
-    result = response.json()
+    try:
+        result = response.json()
+    except ValueError:
+        raise RuntimeError("AcFun 扫码接口未返回有效 JSON") from None
     if not isinstance(result, dict):
         raise RuntimeError("AcFun 扫码接口返回了意外的数据")
     return result

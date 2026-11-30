@@ -18,6 +18,14 @@ CDN_HOSTS = {"mediacloud.kuaishou.com", "upload.kuaishouzt.com"}
 IMAGE_HOSTS = {"preview.ndcyx.com", "preview.ndcsk.com", "imgs.aixifan.com", "tx-free-imgs2.acfun.cn"}
 
 
+def safe_http(operation, *args, **kwargs):
+    """Never expose request URLs, headers or response bodies in network errors."""
+    try:
+        return operation(*args, **kwargs)
+    except requests.RequestException as error:
+        raise RuntimeError(f"AcFun 网络请求失败：{type(error).__name__}") from None
+
+
 def load_cookie():
     cookie = os.environ.get("ACFUN_COOKIE", "").strip()
     if not cookie:
@@ -70,22 +78,24 @@ def contribution_status(item):
 
 
 class AcFunClient:
-    def __init__(self, cookie=None, *, timeout=30):
+    def __init__(self, cookie=None, *, timeout=30, session_factory=None, allow_upload_fallback=True):
         self.cookie = cookie or load_cookie()
         self.timeout = timeout
-        self.member = requests.Session()
+        self.allow_upload_fallback = allow_upload_fallback
+        session_factory = session_factory or requests.Session
+        self.member = session_factory()
         self.member.headers.update({
             "Accept": "application/json, text/plain, */*",
             "Origin": MEMBER,
             "User-Agent": "Mozilla/5.0 AcFunPublisher/1.0",
             "Connection": "close",
         })
-        self.cdn = requests.Session()
+        self.cdn = session_factory()
 
     def post(self, path, *, data=None, json_data=None, files=None, referer="/upload-video", expected=0):
         if not path.startswith("/") or path.startswith("//"):
             raise ValueError("AcFun API path 必须是站内路径")
-        response = self.member.post(
+        response = safe_http(self.member.post,
             MEMBER + path, data=data, json=json_data, files=files,
             headers={"Cookie": self.cookie, "Referer": MEMBER + referer},
             timeout=self.timeout, allow_redirects=False,
@@ -93,7 +103,7 @@ class AcFunClient:
         return checked(response, path, expected)
 
     def channels(self):
-        response = self.member.post(
+        response = safe_http(self.member.post,
             MEMBER + "/common/api/getChannelList",
             data={"channelType": 1}, headers={"Referer": MEMBER + "/post-article"},
             timeout=self.timeout, allow_redirects=False,
@@ -128,7 +138,7 @@ class AcFunClient:
         if host not in CDN_HOSTS:
             raise RuntimeError("AcFun 返回了未受信任的上传主机")
         query = {"upload_token": token, **(params or {})}
-        response = self.cdn.request(
+        response = safe_http(self.cdn.request,
             method, f"https://{host}/api/upload/{action}", params=query,
             data=data, headers=headers, timeout=max(self.timeout, 120), allow_redirects=False,
         )
@@ -165,13 +175,15 @@ class AcFunClient:
         if host not in CDN_HOSTS:
             raise RuntimeError("AcFun 返回了未受信任的上传主机")
         with path.open("rb") as stream:
-            response = self.cdn.post(
+            response = safe_http(self.cdn.post,
                 f"https://{host}/api/upload", params={"upload_token": token},
                 data=stream, headers={"Content-Type": "application/octet-stream"},
                 timeout=max(self.timeout, 120), allow_redirects=False,
             )
         if self._upload_succeeded(response.status_code, response.content):
             return
+        if not self.allow_upload_fallback:
+            raise RuntimeError("图片上传未获成功确认；MCP 已停止自动换节点重试，请稍后核对状态")
         if host != "upload.kuaishouzt.com" or response.status_code != 200 or response.content:
             raise RuntimeError(f"AcFun CDN 图片上传失败：HTTP {response.status_code}，未确认写入")
 
@@ -356,7 +368,7 @@ class AcFunClient:
     def public_url(self, kind, acid):
         segment = "v" if kind == "video" else "a"
         url = f"https://www.acfun.cn/{segment}/ac{acid}"
-        response = self.cdn.get(url, timeout=self.timeout, allow_redirects=False)
+        response = safe_http(self.cdn.get, url, timeout=self.timeout, allow_redirects=False)
         return url if response.status_code == 200 and urlparse(response.url).hostname == "www.acfun.cn" else None
 
 

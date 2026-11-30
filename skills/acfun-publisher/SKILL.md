@@ -56,7 +56,9 @@ python3 "<SKILL_DIR>/scripts/inbox.py" --data-dir "<SKILL_DIR>/data" register \
 
 - `--image` / `--video` / `--cover` 必须落在该记录的 `media_files` / `video_files` 内，否则拒绝投稿——不允许把别的图片假装成本次素材。
 - `--image-source` / `--source-url` 必须等于记录的 `url` 或某个 `source_urls`，否则拒绝。
-- 所有投稿、修复和素材状态修改按 ID 使用跨进程互斥锁；同一素材正在处理时直接报错，锁随进程退出释放。不同 ID 不互相阻塞。
+- 所有投稿、修复和素材状态修改按 ID 使用跨进程互斥锁；同一素材正在处理时直接报错，锁随进程退出释放。投稿另有账号级跨进程锁，同一账号即使使用不同 ID 也不能并发投稿。
+- `scripts/publish_guard.py` 在 `data/publications/` 记录账号 UID 摘要、内容指纹及提交状态，不保存 Cookie。已提交、提交中、结果不明及验证码记录阻止同类同名或同内容换 ID 重发；仅改标题或文件路径无效。指纹基于文章正文与图片、或视频文件内容。与 MCP 共用同一数据目录时保护互通；不同机器或不同数据目录不共享，旧提交仍需查询远端历史。
+- 不要删除账本来重试。只有已确认请求未发出的取消自动允许再次尝试；视频验证码重试仍要求原 ID、原标题和原内容，人工核对后显式使用 `--retry-captcha`。
 - 记录一旦有 `submission` 就永久拒绝重复投稿；`last_submission_attempt` 为 `in_flight` / `uncertain` / `captcha_required` 时先核对 AcFun 投稿历史，得到明确重试指示后再继续。
 - 记录 `has_video=true` 时不会走文章链路。视频下载或上传失败就停止，不改发文章。
 
