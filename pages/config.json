@@ -374,7 +374,7 @@
     },
     {
       "title": "文件目录与类型沙箱",
-      "detail": "图片、视频、封面与草稿须位于 ACFUN_MCP_ASSET_ROOT（默认 acfun-mcp/assets/）内，拒绝隐藏文件、符号链接越界与伪造格式。"
+      "detail": "图片、视频、封面与草稿须位于 ACFUN_MCP_ASSET_ROOT（默认 mcp/assets/）内，拒绝隐藏文件、符号链接越界与伪造格式。"
     },
     {
       "title": "跨进程防重账本",

@@ -8,7 +8,7 @@
 
 ## AcFun MCP
 
-[AcFun MCP](acfun-mcp/README.md) 使用 FastMCP + stdio 接入支持 MCP 的 AI 客户端，无需浏览器进程。默认开放 **25 个读取与登录工具**；本机操作者显式启用素材登记和投稿后，共 **28 个工具**。
+[AcFun MCP](mcp/README.md) 使用 FastMCP + stdio 接入支持 MCP 的 AI 客户端，无需浏览器进程。默认开放 **25 个读取与登录工具**；本机操作者显式启用素材登记和投稿后，共 **28 个工具**。
 
 | 能力 | 支持内容 |
 | --- | --- |
@@ -21,13 +21,13 @@
 
 投稿默认关闭；启用后，素材和草稿必须位于允许目录，并校验文件格式与大小。取消调用会停止尚未发送的请求，已发送的投稿需核对返回状态。评论、弹幕和收藏工具目前提供读取能力，尚不支持发送评论、修改收藏、私信或发布动态。
 
-MCP 强制所有 HTTP 请求共享至少 **2 秒**间隔，不自动重试；连续失败时分别冷却 **15 秒、30 秒、5 分钟**，HTTP 429 至少等待 **60 秒**并遵守更长的 `Retry-After`。请勿循环重试或并行启动多个实例绕过限制，详见 [请求频次与重试规则](acfun-mcp/README.md#请求频次与重试强制)。
+MCP 强制所有 HTTP 请求共享至少 **2 秒**间隔，不自动重试；连续失败时分别冷却 **15 秒、30 秒、5 分钟**，HTTP 429 至少等待 **60 秒**并遵守更长的 `Retry-After`。请勿循环重试或并行启动多个实例绕过限制，详见 [请求频次与重试规则](mcp/README.md#请求频次与重试强制)。
 
-MCP 的代码、依赖、测试和说明统一维护在 `acfun-mcp/`。完整使用方式请查看：
+MCP 的代码、依赖、测试和说明统一维护在 `mcp/`。完整使用方式请查看：
 
-- [安装与启动](acfun-mcp/README.md#安装与启动)、[客户端接入配置](acfun-mcp/README.md#接入客户端)
-- [工具与参数](acfun-mcp/README.md#工具)、[弹幕调用示例](acfun-mcp/README.md#弹幕获取示例)
-- [投稿权限与文件边界](acfun-mcp/README.md#投稿权限与文件边界)、[执行与取消](acfun-mcp/README.md#执行与取消)
+- [安装与启动](mcp/README.md#安装与启动)、[客户端接入配置](mcp/README.md#接入客户端)
+- [工具与参数](mcp/README.md#工具)、[弹幕调用示例](mcp/README.md#弹幕获取示例)
+- [投稿权限与文件边界](mcp/README.md#投稿权限与文件边界)、[执行与取消](mcp/README.md#执行与取消)
 
 ## Skills
 
@@ -100,7 +100,7 @@ python3 scripts/package_acfun_publisher.py --out acfun-publisher.zip
 .
 ├── README.md
 ├── .gitignore
-├── acfun-mcp/                # MCP 的代码、依赖、测试和文档
+├── mcp/                      # MCP 的代码、依赖、测试和文档
 │   ├── README.md
 │   ├── requirements.txt
 │   ├── mcp_server.py
@@ -176,5 +176,5 @@ python3 -m unittest discover -s tests -v
 ```
 
 当前测试使用本地模拟数据，不访问真实接口，也不会生成真实抽奖结果或真实投稿。
-MCP 测试单独维护：安装 `acfun-mcp/requirements.txt` 后，在仓库根目录运行 `python3 -m unittest discover -s acfun-mcp/tests -v`。
-真实只读接口测试需显式运行 `acfun-mcp/scripts/check_acfun_mcp.py`，详见 [MCP 文档](acfun-mcp/README.md)。
+MCP 测试单独维护：安装 `mcp/requirements.txt` 后，在仓库根目录运行 `python3 -m unittest discover -s mcp/tests -v`。
+真实只读接口测试需显式运行 `mcp/scripts/check_acfun_mcp.py`，详见 [MCP 文档](mcp/README.md)。

@@ -87,7 +87,7 @@ class BuildPagesTests(unittest.TestCase):
     def test_new_mcp_tool_and_skill_are_auto_discovered(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "acfun-mcp").mkdir(parents=True)
+            (root / "mcp").mkdir(parents=True)
             (root / "skills" / "acfun-demo-skill" / "scripts").mkdir(parents=True)
             (root / "assets").mkdir(parents=True)
 
@@ -98,7 +98,7 @@ class BuildPagesTests(unittest.TestCase):
             config_copy = root / "config.json"
             shutil.copy2(build.DEFAULT_CONFIG_PATH, config_copy)
 
-            (root / "acfun-mcp" / "mcp_server.py").write_text(
+            (root / "mcp" / "mcp_server.py").write_text(
                 (
                     "READ = object()\n"
                     "@mcp.tool(annotations=READ)\n"

@@ -2,7 +2,7 @@
 """Build the AcFun Pandora GitHub Pages static site from repository sources.
 
 Automatically discovers:
-- All MCP tools declared in ``acfun-mcp/mcp_server.py`` (via Python AST; no MCP SDK required)
+- All MCP tools declared in ``mcp/mcp_server.py`` (via Python AST; no MCP SDK required)
 - All Agent Skills under ``skills/*/SKILL.md`` (frontmatter, dependencies, scripts, references)
 - Curated metadata in ``pages/config.json`` plus standalone assets ``pages/styles.css`` and ``pages/app.js``
 
@@ -111,7 +111,7 @@ def _parse_decorator(decorator: ast.AST) -> tuple[str | None, str]:
 
 
 def discover_mcp_tools(mcp_server_path: Path, config: dict[str, Any]) -> list[dict[str, Any]]:
-    """Parse acfun-mcp/mcp_server.py via AST to extract every MCP tool."""
+    """Parse mcp/mcp_server.py via AST to extract every MCP tool."""
     if not mcp_server_path.is_file():
         return []
 
@@ -283,7 +283,7 @@ def discover_skills(skills_dir: Path, config: dict[str, Any]) -> list[dict[str, 
 def collect_catalog(repo_root: Path = REPO_ROOT, config_path: Path = DEFAULT_CONFIG_PATH) -> dict[str, Any]:
     """Assemble the complete, deterministic catalog dictionary."""
     config = json.loads(config_path.read_text(encoding="utf-8"))
-    tools = discover_mcp_tools(repo_root / "acfun-mcp" / "mcp_server.py", config)
+    tools = discover_mcp_tools(repo_root / "mcp" / "mcp_server.py", config)
     skills = discover_skills(repo_root / "skills", config)
 
     default_tools = [t for t in tools if not t["write_gated"]]
@@ -442,7 +442,7 @@ def render_html(catalog: dict[str, Any]) -> str:
     banner_name = Path(site["banner_source"]).name
 
     mcp_install_cmd = (
-        "cd acfun-mcp\n"
+        "cd mcp\n"
         "python3 -m venv .venv\n"
         ".venv/bin/python -m pip install -r requirements.txt\n"
         ".venv/bin/python mcp_server.py"
@@ -451,8 +451,8 @@ def render_html(catalog: dict[str, Any]) -> str:
         {
             "mcpServers": {
                 "acfun": {
-                    "command": "/absolute/path/acfun-pandora/acfun-mcp/.venv/bin/python",
-                    "args": ["/absolute/path/acfun-pandora/acfun-mcp/mcp_server.py"],
+                    "command": "/absolute/path/acfun-pandora/mcp/.venv/bin/python",
+                    "args": ["/absolute/path/acfun-pandora/mcp/mcp_server.py"],
                     "env": {
                         "ACFUN_MCP_ENABLE_WRITES": "1",
                         "ACFUN_MCP_ASSET_ROOT": "/absolute/path/to/approved-assets",
@@ -483,7 +483,7 @@ def render_html(catalog: dict[str, Any]) -> str:
         "# 运行主仓库单元测试\n"
         "python3 -m unittest discover -s tests -v\n\n"
         "# 运行 MCP 单元测试\n"
-        "acfun-mcp/.venv/bin/python -m unittest discover -s acfun-mcp/tests -v\n\n"
+        "mcp/.venv/bin/python -m unittest discover -s mcp/tests -v\n\n"
         "# 运行 Pages 单元测试并构建本地预览（输出到 pages/dist/）\n"
         "python3 -m unittest discover -s pages/tests -v\n"
         "python3 pages/build.py"
@@ -602,11 +602,11 @@ def render_html(catalog: dict[str, Any]) -> str:
             <div class="section-kicker">AcFun MCP · Auto-Discovered</div>
             <h2>MCP 工具全景浏览器</h2>
             <p>
-              工具列表与参数签名由 <code>pages/build.py</code> 直接解析 <code>acfun-mcp/mcp_server.py</code> 生成。
+              工具列表与参数签名由 <code>pages/build.py</code> 直接解析 <code>mcp/mcp_server.py</code> 生成。
               默认注册 {stats["default_mcp_tools"]} 个读取与登录工具；本机操作者设置 <code>ACFUN_MCP_ENABLE_WRITES=1</code> 后开放全部 {stats["total_mcp_tools"]} 个工具。
             </p>
           </div>
-          <a class="btn btn-secondary" href="{html.escape(repo)}/blob/{html.escape(branch)}/acfun-mcp/README.md" target="_blank" rel="noopener">完整 MCP 文档 ↗</a>
+          <a class="btn btn-secondary" href="{html.escape(repo)}/blob/{html.escape(branch)}/mcp/README.md" target="_blank" rel="noopener">完整 MCP 文档 ↗</a>
         </div>
 
         <div class="explorer-toolbar">
@@ -780,7 +780,7 @@ def render_html(catalog: dict[str, Any]) -> str:
       <div class="footer-links">
         <a href="{html.escape(repo)}" target="_blank" rel="noopener">GitHub 仓库</a>
         <a href="{html.escape(repo)}/blob/{html.escape(branch)}/README.md" target="_blank" rel="noopener">README</a>
-        <a href="{html.escape(repo)}/blob/{html.escape(branch)}/acfun-mcp/README.md" target="_blank" rel="noopener">MCP 文档</a>
+        <a href="{html.escape(repo)}/blob/{html.escape(branch)}/mcp/README.md" target="_blank" rel="noopener">MCP 文档</a>
         <a href="data.json" target="_blank" rel="noopener">data.json</a>
       </div>
     </div>
